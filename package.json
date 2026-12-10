@@ -7,8 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
-    "start": "node --env-file=.env server.js",
-    "seed": "node --env-file=.env db/seed.js"
+    "start": "node --env-file=.env server.js"
   },
   "repository": {
     "type": "git",
