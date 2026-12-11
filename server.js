@@ -7,6 +7,7 @@ const express = require("express");
 const path = require("path");
 const pool = require("./db");
 const staffRoutes = require("./routes/staff");
+const patientRoutes = require("./routes/patient");
 
 const app = express();
 const PORT = 3000;
@@ -16,6 +17,7 @@ app.use(
   express.static(path.join(__dirname, "public"), { extensions: ["html"] }),
 );
 app.use("/api/staff", staffRoutes);
+app.use("/api/patient", patientRoutes);
 
 app.get("/api/priorities", async (req, res) => {
   try {
