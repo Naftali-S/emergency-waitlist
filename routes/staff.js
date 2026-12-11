@@ -41,6 +41,26 @@ router.post("/patients", async (req, res) => {
   }
 });
 
+
+
+router.get("/queue", async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT p.patient_id, p.first_name, p.last_name, p.code, p.chief_complaint,
+       p.arrival_time, pr.level, pr.name AS priority_name, pr.approximate_time,
+       TIMESTAMPDIFF(MINUTE, p.arrival_time, NOW()) AS minutes_waited
+        FROM PATIENTS p
+        JOIN PRIORITIES pr ON pr.priority_id = p.priority_id
+        WHERE p.status = 'waiting'
+        ORDER BY pr.level, p.arrival_time`
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error("Database error:", err.message);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
 /**
  * Pseudo-Randomly generates a single 3-letter alphabetical code
  * @returns {string}
