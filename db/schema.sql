@@ -22,7 +22,7 @@ CREATE TABLE PATIENTS (
     status ENUM('waiting', 'treated') NOT NULL DEFAULT 'waiting',
     FOREIGN KEY (priority_id) REFERENCES PRIORITIES(priority_id)
 );
--- Lab 12: sample data for emergency_waitlist
+-- Reference data: CTAS levels
 INSERT INTO PRIORITIES (level, name, approximate_time)
 VALUES (1, 'Resuscitation', 0),
     (2, 'Emergent', 15),
