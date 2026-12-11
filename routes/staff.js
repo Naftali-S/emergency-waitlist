@@ -1,0 +1,77 @@
+/**
+ * routes/staff.js
+ * Staff API for managing the waitlist. Mounted at /api/staff in server.js
+ */
+
+const express = require("express");
+const pool = require("../db");
+
+const router = express.Router();
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+router.post("/patients", async (req, res) => {
+  const { firstName, lastName, chiefComplaint, level } = req.body || {}; // stop if nothing sent
+
+  // Check input
+  if (!firstName || !lastName || !chiefComplaint || !level) {
+    return res.status(400).json({ error: "All fields are required" });
+  }
+  if (!Number.isInteger(level) || level < 1 || level > 5) {
+    return res
+      .status(400)
+      .json({ error: "Level must be a number from 1 to 5" });
+  }
+
+  try {
+    // Get a code no body else has
+    const code = await generateUniqueCode();
+
+    // Save the patient
+    const [result] = await pool.query(
+      `INSERT INTO PATIENTS (first_name, last_name, code, chief_complaint, priority_id)
+             VALUES (?, ?, ?, ?, (SELECT priority_id FROM PRIORITIES WHERE level = ?))`,
+      [firstName, lastName, code, chiefComplaint, level],
+    );
+
+    // Send back the new id and the code
+    res.status(201).json({ patientId: result.insertId, code: code });
+  } catch (err) {
+    console.error("Database error:", err.message);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+/**
+ * Pseudo-Randomly generates a single 3-letter alphabetical code
+ * @returns {string}
+ */
+function generateCode() {
+  let code = "";
+  for (let i = 0; i < 3; i++) {
+    code += LETTERS[Math.floor(Math.random() * LETTERS.length)];
+  }
+  return code;
+}
+
+/**
+ * Generates a unique 3-letter alphabetical code that is unique to the database
+ * @returns {string}
+ */
+async function generateUniqueCode() {
+  let code = generateCode();
+  let [rows] = await pool.query(
+    "SELECT patient_id FROM PATIENTS WHERE code = ?",
+    [code],
+  );
+
+  while (rows.length > 0) {
+    code = generateCode();
+    [rows] = await pool.query(
+      "SELECT patient_id FROM PATIENTS WHERE code = ?",
+      [code],
+    );
+  }
+  return code;
+}
+
+module.exports = router;

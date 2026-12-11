@@ -6,25 +6,29 @@
 const express = require("express");
 const path = require("path");
 const pool = require("./db");
+const staffRoutes = require("./routes/staff");
 
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
+app.use(
+  express.static(path.join(__dirname, "public"), { extensions: ["html"] }),
+);
+app.use("/api/staff", staffRoutes);
 
 app.get("/api/priorities", async (req, res) => {
-    try {
-        const [rows] = await pool.query(
-            "SELECT level, name, approximate_time FROM PRIORITIES ORDER BY level"
-        );
-        res.json(rows);
-    } catch (err) {
-        console.error("Database error:", err.message);
-        res.status(500).json({ error: "Server error" });
-    }
-})
+  try {
+    const [rows] = await pool.query(
+      "SELECT level, name, approximate_time FROM PRIORITIES ORDER BY level",
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error("Database error:", err.message);
+    res.status(500).json({ error: "Server error" });
+  }
+});
 
 app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-})
+  console.log(`Server running at http://localhost:${PORT}`);
+});
