@@ -41,8 +41,6 @@ router.post("/patients", async (req, res) => {
   }
 });
 
-
-
 router.get("/queue", async (req, res) => {
   try {
     const [rows] = await pool.query(
@@ -52,9 +50,58 @@ router.get("/queue", async (req, res) => {
         FROM PATIENTS p
         JOIN PRIORITIES pr ON pr.priority_id = p.priority_id
         WHERE p.status = 'waiting'
-        ORDER BY pr.level, p.arrival_time`
+        ORDER BY pr.level, p.arrival_time`,
     );
     res.json(rows);
+  } catch (err) {
+    console.error("Database error:", err.message);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.patch("/patients/:id/priority", async (req, res) => {
+  const id = Number(req.params.id);
+  const { level } = req.body || {};
+
+  if (!Number.isInteger(level) || level < 1 || level > 5) {
+    return res
+      .status(400)
+      .json({ error: "Level must be a number from 1 to 5" });
+  }
+
+  try {
+    const [result] = await pool.query(
+      `UPDATE PATIENTS
+       SET priority_id = (SELECT priority_id FROM PRIORITIES WHERE level = ?)
+       WHERE patient_id = ? AND status = 'waiting'`,
+      [level, id],
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "No waiting patient with that id" });
+    }
+    res.json({ patientId: id, level: level });
+  } catch (err) {
+    console.error("Database error:", err.message);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.patch("/patients/:id/treated", async (req, res) => {
+  const id = Number(req.params.id);
+
+  try {
+    const [result] = await pool.query(
+      `UPDATE PATIENTS
+       SET status = 'treated'
+       WHERE patient_id = ? AND status = 'waiting'`,
+      [id],
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "No waiting patient with that id" });
+    }
+    res.json({ patientId: id, status: "treated" });
   } catch (err) {
     console.error("Database error:", err.message);
     res.status(500).json({ error: "Server error" });
