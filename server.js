@@ -19,6 +19,10 @@ app.use(
 app.use("/api/staff", staffRoutes);
 app.use("/api/patient", patientRoutes);
 
+/**
+ * GET /api/priorities
+ * Gets the CTAS levels for the severity dropdown
+ */
 app.get("/api/priorities", async (req, res) => {
   try {
     const [rows] = await pool.query(

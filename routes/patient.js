@@ -10,10 +10,13 @@ const pool = require("../db");
 
 const router = express.Router();
 
+// Rough time staff spend per patient, used for the wait estimate
 const MINUTES_PER_PATIENT = 15;
 
-// POST /api/patient/status
-// Patient signs in with last name + code and gets their approximate wait
+/**
+ * POST /api/patient/status
+ * Patient signs in with last name + code and gets their approximate wait
+ */
 router.post("/status", async (req, res) => {
   const { lastName, code } = req.body || {};
 
@@ -49,7 +52,7 @@ router.post("/status", async (req, res) => {
        FROM PATIENTS p
        JOIN PRIORITIES pr ON pr.priority_id = p.priority_id
        WHERE p.status = 'waiting'
-       ORDER BY pr.level, p.arrival_time`,
+       ORDER BY pr.level, p.arrival_time, p.patient_id`,
     );
 
     // findIndex counts from 0, so the position is the number of patients ahead

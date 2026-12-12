@@ -1,15 +1,51 @@
 /**
  * routes/staff.js
  * Staff API for managing the waitlist. Mounted at /api/staff in server.js
+ *
+ * POST   /api/staff/login                  shared password, returns a token
+ * POST   /api/staff/logout                 deletes the token
+ * POST   /api/staff/patients               add a patient and generate their code
+ * GET    /api/staff/queue                  waiting patients in triage order
+ * PATCH  /api/staff/patients/:id/priority  change a patient's CTAS level
+ * PATCH  /api/staff/patients/:id/treated   mark a patient as treated
  */
 
 const express = require("express");
 const pool = require("../db");
-
+const { createToken, deleteToken, requireStaff } = require("../auth");
 const router = express.Router();
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-router.post("/patients", async (req, res) => {
+/**
+ * POST /api/staff/login
+ * Checks the shared staff password and returns a token
+ */
+router.post("/login", (req, res) => {
+    const { password } = req.body || {};
+
+    if (!password) {
+        return res.status(400).json({ error: "Password is required" });
+    }
+    if (password !== process.env.ADMIN_PASSWORD) {
+        return res.status(401).json({ error: "Incorrect password" });
+    }
+    res.json({ token: createToken() });
+});
+
+/**
+ * POST /api/staff/logout
+ * Signs the staff member out by deleting their token
+ */
+router.post("/logout", requireStaff, (req, res) => {
+  deleteToken(req);
+  res.status(204).end();
+});
+
+/**
+ * POST /api/staff/patients
+ * Adds a patient to the waiting list and returns their sign-in code
+ */
+router.post("/patients", requireStaff, async (req, res) => {
   const { firstName, lastName, chiefComplaint, level } = req.body || {}; // stop if nothing sent
 
   // Check input
@@ -41,7 +77,11 @@ router.post("/patients", async (req, res) => {
   }
 });
 
-router.get("/queue", async (req, res) => {
+/**
+ * GET /api/staff/queue
+ * Gets all waiting patients, most severe first, then longest waiting
+ */
+router.get("/queue", requireStaff, async (req, res) => {
   try {
     const [rows] = await pool.query(
       `SELECT p.patient_id, p.first_name, p.last_name, p.code, p.chief_complaint,
@@ -50,7 +90,7 @@ router.get("/queue", async (req, res) => {
         FROM PATIENTS p
         JOIN PRIORITIES pr ON pr.priority_id = p.priority_id
         WHERE p.status = 'waiting'
-        ORDER BY pr.level, p.arrival_time`,
+        ORDER BY pr.level, p.arrival_time, p.patient_id`,
     );
     res.json(rows);
   } catch (err) {
@@ -59,7 +99,11 @@ router.get("/queue", async (req, res) => {
   }
 });
 
-router.patch("/patients/:id/priority", async (req, res) => {
+/**
+ * PATCH /api/staff/patients/:id/priority
+ * Changes a waiting patient's CTAS level
+ */
+router.patch("/patients/:id/priority", requireStaff, async (req, res) => {
   const id = Number(req.params.id);
   const { level } = req.body || {};
 
@@ -87,7 +131,11 @@ router.patch("/patients/:id/priority", async (req, res) => {
   }
 });
 
-router.patch("/patients/:id/treated", async (req, res) => {
+/**
+ * PATCH /api/staff/patients/:id/treated
+ * Marks a waiting patient as treated, which takes them off the queue
+ */
+router.patch("/patients/:id/treated", requireStaff, async (req, res) => {
   const id = Number(req.params.id);
 
   try {
