@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waiting queue - Hospital Triage</title>
+
+    <!-- IBM Plex Sans + Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header>
+      <p>Hospital Triage - Staff</p>
+      <nav>
+        <a href="/intake">Add patient</a>
+        <button type="button" id="sign-out">Sign out</button>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Waiting queue</h1>
+      <p>
+        Patients waiting to be seen, ordered by CTAS level, then by arrival
+        time.
+      </p>
+
+      <p id="message" role="alert"></p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>CTAS level</th>
+            <th>Patient</th>
+            <th>Code</th>
+            <th>Reason for visit</th>
+            <th>Arrived</th>
+            <th>Waited</th>
+            <th>Change level</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="queue-body"></tbody>
+      </table>
+    </main>
+
+    <script src="/js/staff.js"></script>
+  </body>
+</html>
