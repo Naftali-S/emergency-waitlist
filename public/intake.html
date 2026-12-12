@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add patient - Hospital Triage</title>
+    <!-- IBM Plex Sans + Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header>
+      <p>Hospital Triage - Staff</p>
+      <nav>
+        <a href="/staff">Waiting queue</a>
+        <button type="button" id="sign-out">Sign out</button>
+      </nav>
+    </header>
+
+    <main>
+      <h1>Add patient</h1>
+      <p>
+        Register a patient and give them their 3-letter code to check their
+        wait.
+      </p>
+
+      <form id="intake-form">
+        <label for="first-name">First name</label>
+        <input type="text" id="first-name" maxlength="100" required />
+
+        <label for="last-name">Last name</label>
+        <input type="text" id="last-name" maxlength="100" required />
+
+        <label for="complaint">Reason for visit</label>
+        <input type="text" id="complaint" maxlength="255" required />
+
+        <label for="level">CTAS level</label>
+        <!-- Options are added by intake.js from /api/priorities -->
+        <select id="level" required></select>
+
+        <p id="message" role="alert"></p>
+
+        <button type="submit">Add patient</button>
+      </form>
+
+      <!-- Shown after a patient is added -->
+      <section id="result" hidden>
+        <p>Give this code to <span id="result-name"></span>:</p>
+        <p id="result-code"></p>
+      </section>
+    </main>
+
+    <script src="/js/staff-api.js"></script>
+    <script src="/js/intake.js"></script>
+  </body>
+</html>

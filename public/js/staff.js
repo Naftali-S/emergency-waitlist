@@ -1,34 +1,15 @@
 /**
  * staff.js
  * Staff queue page: shows the waiting list and lets staff change a patient's
- * CTAS level or mark them as treated
+ * CTAS level or mark them as treated.
+ * Uses token and staffFetch from staff-api.js, which loads first
  */
 
-const token = sessionStorage.getItem("token");
 const queueBody = document.getElementById("queue-body");
 const message = document.getElementById("message");
 
 // The 5 CTAS levels, loaded once from /api/priorities for the dropdowns
 let priorities = [];
-
-/**
- * Sends a request with the sign-in token in the Authorization header.
- * Goes back to the sign-in page if the token is missing or no longer valid
- * @param {string} url
- * @param {object} options - Same options as fetch
- * @returns {Promise<Response>}
- */
-async function staffFetch(url, options = {}) {
-    options.headers = options.headers || {};
-    options.headers["Authorization"] = "Bearer " + token;
-
-    const response = await fetch(url, options);
-    if (response.status === 401) {
-        sessionStorage.removeItem("token");
-        window.location.href = "/login";
-    }
-    return response;
-}
 
 /**
  * Gets the waiting queue from the server and shows it in the table
@@ -179,24 +160,11 @@ async function markTreated(patient) {
  * Loads the CTAS levels and the queue, then refreshes the queue every 30 seconds
  */
 async function start() {
-    // No token at all: go straight to sign in
-    if (!token) {
-        window.location.href = "/login";
-        return;
-    }
-
     const response = await fetch("/api/priorities");
     priorities = await response.json();
 
     loadQueue();
     setInterval(loadQueue, 30000);
 }
-
-// Sign out: delete the token on the server and in the browser
-document.getElementById("sign-out").addEventListener("click", async () => {
-    await staffFetch("/api/staff/logout", { method: "POST" });
-    sessionStorage.removeItem("token");
-    window.location.href = "/login";
-});
 
 start();
