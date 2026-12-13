@@ -48,15 +48,21 @@ function showQueue(patients) {
     for (const patient of patients) {
         const row = document.createElement("tr");
 
-        addCell(row, patient.level + " " + patient.priority_name);
-        addCell(row, patient.first_name + " " + patient.last_name);
-        addCell(row, patient.code);
-        addCell(row, patient.chief_complaint);
-        // arrival_time looks like "2026-12-11 20:57:01"
-        addCell(row, patient.arrival_time.slice(11, 16));
+        // CTAS badge, e.g. "3 Urgent", coloured by level (see styles.css)
+        const badgeCell = addCell(row, "", "CTAS level");
+        const badge = document.createElement("span");
+        badge.className = "badge ctas-" + patient.level;
+        badge.textContent = patient.level + " " + patient.priority_name;
+        badgeCell.appendChild(badge);
+        addCell(row, patient.first_name + " " + patient.last_name, "Patient");
+        addCell(row, patient.code, "Code");
+        addCell(row, patient.chief_complaint, "Reason for visit");
+        // Arrival time in local time
+        const arrived = new Date(patient.arrival_seconds * 1000);
+        addCell(row, arrived.toTimeString().slice(0, 5), "Arrived");
 
         // Flag patients who have waited longer than their level's target time
-        const waitedCell = addCell(row, patient.minutes_waited + " min");
+        const waitedCell = addCell(row, patient.minutes_waited + " min", "Waited");
         if (patient.minutes_waited > patient.approximate_time) {
             waitedCell.textContent += " (Over target)";
             waitedCell.classList.add("over-target");
@@ -64,6 +70,7 @@ function showQueue(patients) {
 
         // Dropdown to change the CTAS level
         const levelCell = document.createElement("td");
+        levelCell.dataset.label = "Change level";
         levelCell.appendChild(createLevelSelect(patient));
         row.appendChild(levelCell);
 
@@ -81,14 +88,17 @@ function showQueue(patients) {
 }
 
 /**
- * Adds a table cell with plain text to a row
+ * Adds a table cell with plain text to a row.
+ * The label is the column name, shown beside the value on small screens
  * @param {HTMLTableRowElement} row
  * @param {string} text
+ * @param {string} label
  * @returns {HTMLTableCellElement}
  */
-function addCell(row, text) {
+function addCell(row, text, label) {
     const cell = document.createElement("td");
     cell.textContent = text;
+    cell.dataset.label = label;
     row.appendChild(cell);
     return cell;
 }

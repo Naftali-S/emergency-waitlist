@@ -1,0 +1,489 @@
+/**
+ * styles.css
+ * Styles for every page of the Hospital Triage App.
+ */
+
+/* ---------- Design tokens ---------- */
+
+:root {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+
+  --color-bg: #F6F7F9;
+  --color-surface: #FFFFFF;
+  --color-border: #818894;
+  --color-text: #1C2027;
+  --color-text-muted: #596170;
+  --color-primary: #3730A3;
+  --color-primary-tint: #EEF0FF;
+  --color-error: #B42318;
+
+  --ctas-1: #1D4ED8;
+  --ctas-2: #B91C1C;
+  --ctas-3: #FACC15;
+  --ctas-4: #15803D;
+  --ctas-5: #FFFFFF;
+
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-display: 3rem;
+
+  --radius: 8px;
+  --control-height: 44px;
+}
+
+/* ---------- Base ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+/* Patient pages use larger text */
+body.patient {
+  font-size: var(--text-lg);
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+/* ---------- Header ---------- */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 24px;
+  background: var(--color-surface);
+  border-bottom: 1px solid #DDE0E5;
+}
+
+header p {
+  margin: 0;
+  font-weight: 600;
+}
+
+header nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Menu button: hidden on big screens, shown on small screens (below) */
+.menu-toggle {
+  display: none;
+}
+
+/* ---------- Layout ---------- */
+
+main {
+  max-width: 1100px;
+  margin: 32px auto;
+  padding: 0 24px;
+}
+
+/* Patient pages and the staff forms: one narrow centred column */
+body.patient main,
+body.form-page main {
+  max-width: 480px;
+}
+
+/* The line under each page title */
+h1 + p {
+  color: var(--color-text-muted);
+  margin: 0 0 24px;
+}
+
+footer {
+  text-align: center;
+  font-size: var(--text-sm);
+  padding: 16px;
+}
+
+/* ---------- Forms ---------- */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+}
+
+label {
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+label:first-child {
+  margin-top: 0;
+}
+
+input,
+select {
+  height: var(--control-height);
+  padding: 0 12px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Patient code: monospace capitals so each letter is easy to read */
+#code {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+/* Keyboard focus outline on everything you can click or type in */
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Buttons ---------- */
+
+/* Primary: indigo fill (one per page, the main action) */
+button {
+  height: var(--control-height);
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+form button {
+  margin-top: 16px;
+}
+
+/* Secondary: indigo outline (Sign out, Mark treated) */
+header button,
+td button {
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+button:hover {
+  filter: brightness(0.9);
+}
+
+/* ---------- Messages ---------- */
+
+/* Error messages (the empty <p id="message"> takes no space until it has text) */
+#message {
+  color: var(--color-error);
+  font-weight: 600;
+  margin: 8px 0 0;
+}
+
+#message:empty {
+  display: none;
+}
+
+/* ---------- Staff queue table ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+th {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+}
+
+tbody tr:hover {
+  background: var(--color-primary-tint);
+}
+
+/* Code, Arrived and Waited columns in monospace so they line up */
+td:nth-child(3),
+td:nth-child(5),
+td:nth-child(6) {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+td select {
+  height: 36px;
+}
+
+td button {
+  height: 36px;
+  white-space: nowrap;
+}
+
+/* Keep names and "(Over target)" on one line where possible */
+td:nth-child(2),
+td:nth-child(6) {
+  white-space: nowrap;
+}
+
+/* Waited longer than the CTAS target time */
+.over-target {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* ---------- CTAS badges (staff pages only) ---------- */
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  color: #FFFFFF;
+}
+
+.ctas-1 { background: var(--ctas-1); }
+.ctas-2 { background: var(--ctas-2); }
+.ctas-4 { background: var(--ctas-4); }
+
+/* Yellow and white need dark text to stay readable */
+.ctas-3 {
+  background: var(--ctas-3);
+  color: var(--color-text);
+}
+
+.ctas-5 {
+  background: var(--ctas-5);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+/* ---------- Add patient: code shown after adding ---------- */
+
+#result {
+  margin-top: 24px;
+  padding: 24px;
+  background: var(--color-primary-tint);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+#result-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-display);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  margin: 0;
+}
+
+/* ---------- Patient wait status ---------- */
+
+body.patient main {
+  text-align: center;
+}
+
+body.patient form {
+  text-align: left;
+}
+
+/* The estimated wait: the one thing the patient came to see */
+#wait {
+  font-size: var(--text-display);
+  font-weight: 700;
+  color: var(--color-primary);
+  margin: 0;
+}
+
+#ahead {
+  margin-top: 0;
+}
+
+#updated {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+/* ---------- Small screens: tighter spacing, slightly smaller wait ---------- */
+
+@media (max-width: 600px) {
+  header {
+    padding: 8px 16px;
+  }
+
+  main {
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  #wait {
+    font-size: 2.5rem;
+  }
+}
+
+/* ---------- Small screens: menu button ---------- */
+
+@media (max-width: 700px) {
+  header {
+    flex-wrap: wrap;
+  }
+
+  /* Show the menu button instead of the links */
+  .menu-toggle {
+    display: block;
+    width: var(--control-height);
+    padding: 0;
+    font-size: var(--text-xl);
+    line-height: 1;
+    color: var(--color-primary);
+    background: var(--color-surface);
+  }
+
+  /* Links are hidden until the menu is opened, then stack under the header */
+  header nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  header nav.open {
+    display: flex;
+  }
+
+  header nav a {
+    display: block;
+    padding: 10px 0;
+  }
+
+  /* ---------- Small screens: queue table becomes one card per patient ---------- */
+
+  /* Column headings are hidden, each value gets its own label instead */
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+    width: 100%;
+  }
+
+  table {
+    background: none;
+  }
+
+  tbody tr {
+    margin-bottom: 16px;
+    padding: 8px 16px;
+    background: var(--color-surface);
+    border-radius: var(--radius);
+  }
+
+  tbody tr:hover {
+    background: var(--color-surface);
+  }
+
+  /* Label on the left, value on the right */
+  td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0;
+    white-space: normal;
+    text-align: right;
+  }
+
+  td::before {
+    content: attr(data-label);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-align: left;
+  }
+
+  /* Last row of each card: full-width Mark treated button, no label */
+  td:last-child {
+    border-bottom: none;
+  }
+
+  td:last-child::before {
+    content: none;
+  }
+
+  td button {
+    width: 100%;
+    height: var(--control-height);
+  }
+
+  td select {
+    height: var(--control-height);
+    max-width: 60%;
+  }
+
+  /* Let long values wrap inside the card instead of spilling off the edge */
+  td:nth-child(2),
+  td:nth-child(6) {
+    white-space: normal;
+  }
+
+  /* "No patients waiting." row */
+  td[colspan] {
+    justify-content: center;
+  }
+
+  td[colspan]::before {
+    content: none;
+  }
+}

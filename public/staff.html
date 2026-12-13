@@ -17,7 +17,9 @@
   <body>
     <header>
       <p>Hospital Triage - Staff</p>
-      <nav>
+      <!-- Menu button, only shown on small screens (see styles.css) -->
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">&#9776;</button>
+      <nav id="site-nav">
         <a href="/intake">Add patient</a>
         <button type="button" id="sign-out">Sign out</button>
       </nav>
@@ -48,6 +50,7 @@
         <tbody id="queue-body"></tbody>
       </table>
     </main>
+    <script src="/js/menu.js"></script>
     <script src="/js/staff-api.js"></script>
     <script src="/js/staff.js"></script>
   </body>

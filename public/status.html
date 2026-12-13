@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your wait - Hospital Triage</title>
+
+    <!-- IBM Plex Sans + Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body class="patient">
+    <header>
+      <p>Hospital Triage - Patient</p>
+      <!-- Menu button, only shown on small screens (see styles.css) -->
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">&#9776;</button>
+      <nav id="site-nav">
+        <button type="button" id="sign-out">Sign out</button>
+      </nav>
+    </header>
+
+    <main>
+      <h1 id="greeting">Your wait</h1>
+
+      <p>Estimated wait</p>
+      <p id="wait"></p>
+      <p id="ahead"></p>
+
+      <p id="message" role="alert"></p>
+
+      <p>
+        This page updates every 30 seconds. Last checked at
+        <span id="updated"></span>.
+      </p>
+      <p>
+        Your place can change if someone with a more urgent condition arrives.
+      </p>
+    </main>
+
+    <script src="/js/menu.js"></script>
+    <script src="/js/status.js"></script>
+  </body>
+</html>

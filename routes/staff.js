@@ -46,7 +46,7 @@ router.post("/logout", requireStaff, (req, res) => {
  * Adds a patient to the waiting list and returns their sign-in code
  */
 router.post("/patients", requireStaff, async (req, res) => {
-  const { firstName, lastName, chiefComplaint, level } = req.body || {}; // stop if nothing sent
+  const { firstName, lastName, chiefComplaint, level } = req.body || {};
 
   // Check input
   if (!firstName || !lastName || !chiefComplaint || !level) {
@@ -59,7 +59,7 @@ router.post("/patients", requireStaff, async (req, res) => {
   }
 
   try {
-    // Get a code no body else has
+    // Get a code nobody else has
     const code = await generateUniqueCode();
 
     // Save the patient
@@ -85,7 +85,8 @@ router.get("/queue", requireStaff, async (req, res) => {
   try {
     const [rows] = await pool.query(
       `SELECT p.patient_id, p.first_name, p.last_name, p.code, p.chief_complaint,
-       p.arrival_time, pr.level, pr.name AS priority_name, pr.approximate_time,
+       p.arrival_time, UNIX_TIMESTAMP(p.arrival_time) AS arrival_seconds,
+       pr.level, pr.name AS priority_name, pr.approximate_time,
        TIMESTAMPDIFF(MINUTE, p.arrival_time, NOW()) AS minutes_waited
         FROM PATIENTS p
         JOIN PRIORITIES pr ON pr.priority_id = p.priority_id
@@ -157,7 +158,7 @@ router.patch("/patients/:id/treated", requireStaff, async (req, res) => {
 });
 
 /**
- * Pseudo-Randomly generates a single 3-letter alphabetical code
+ * Pseudo-randomly generates a single 3-letter alphabetical code
  * @returns {string}
  */
 function generateCode() {
@@ -169,8 +170,8 @@ function generateCode() {
 }
 
 /**
- * Generates a unique 3-letter alphabetical code that is unique to the database
- * @returns {string}
+ * Generates a 3-letter alphabetical code that no other patient in the database has
+ * @returns {Promise<string>}
  */
 async function generateUniqueCode() {
   let code = generateCode();

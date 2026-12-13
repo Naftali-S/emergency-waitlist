@@ -6,6 +6,7 @@
 const form = document.getElementById("login-form");
 const message = document.getElementById("message");
 
+// Sign in: send the password and save the token
 form.addEventListener("submit", async (event) => {
     // Stop the browser's normal form submit (would reload the page)
     event.preventDefault();

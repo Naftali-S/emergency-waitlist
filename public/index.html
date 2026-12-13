@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Check your wait - Hospital Triage</title>
+
+    <!-- IBM Plex Sans + Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body class="patient">
+    <header>
+      <p>Hospital Triage - Patient</p>
+    </header>
+    <main>
+      <h1>Check your wait</h1>
+      <p>
+        Enter your last name and the 3-letter code the triage nurse gave you.
+      </p>
+      <form id="patient-form">
+        <label for="last-name">Last name</label>
+        <input type="text" id="last-name" autocomplete="family-name" required />
+
+        <label for="code">Code</label>
+        <input
+          type="text"
+          id="code"
+          maxlength="3"
+          autocapitalize="characters"
+          autocomplete="off"
+          required
+        />
+
+        <p id="message" role="alert"></p>
+
+        <button type="submit">Check my wait</button>
+      </form>
+    </main>
+
+    <footer>
+      <a href="/login">Staff sign in</a>
+    </footer>
+
+    <script src="/js/patient-login.js"></script>
+  </body>
+</html>

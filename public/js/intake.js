@@ -24,7 +24,7 @@ async function loadLevels() {
       levelSelect.appendChild(option);
     }
   } catch (err) {
-    message.textContent = "could not load CTAS levels.";
+    message.textContent = "Could not load CTAS levels.";
   }
 }
 
