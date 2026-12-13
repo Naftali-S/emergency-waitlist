@@ -1,0 +1,272 @@
+# Emergency Waitlist - Hospital Triage App
+
+A web app for an emergency room waiting list. Triage staff add patients and manage the queue based on two things: how severe the patient's condition is and how long they've already waited. Patients sign in with their last name and a 3-letter code to see their approximate wait, which updates as other patients are treated.
+
+Built for CST3106 Web Development (Assignment 3) at Algonquin College by Naftali Segal.
+
+**Built with:** HTML, CSS and plain JavaScript on the front end, Node.js with Express on the server, and MySQL for the database.
+
+---
+
+## Contents
+
+- [How it works](#how-it-works)
+- [Developer guide](#developer-guide)
+  - [Requirements](#requirements)
+  - [Setup](#setup)
+  - [Project structure](#project-structure)
+  - [Database](#database)
+  - [API](#api)
+- [Staff guide](#staff-guide)
+- [Patient guide](#patient-guide)
+- [Design decisions](#design-decisions)
+
+---
+
+## How it works
+
+### Severity levels (CTAS)
+
+Patients are triaged using the 5 levels of the Canadian Triage and Acuity Scale (CTAS). Each level has a target time the patient should be seen within.
+
+| Level | Name | Target time |
+| --- | --- | --- |
+| 1 | Resuscitation | Immediately |
+| 2 | Emergent | 15 min |
+| 3 | Urgent | 30 min |
+| 4 | Less Urgent | 60 min |
+| 5 | Non-Urgent | 120 min |
+
+### Queue order
+
+The waiting queue is sorted by:
+
+1. **CTAS level**: most severe (level 1) first
+2. **Arrival time**: within the same level, whoever has waited longest goes first
+
+If a patient has waited longer than their level's target time, the staff queue marks them **Over target**.
+
+### Approximate wait
+
+A patient's wait is estimated as:
+
+```
+approximate wait = patients ahead of you x 15 minutes
+```
+
+15 minutes is a rough average time staff spend per patient. The estimate goes down each time a patient ahead is treated, and can go up if someone with a more urgent condition arrives.
+
+---
+
+## Developer guide
+
+### Requirements
+
+- [Node.js](https://nodejs.org/) 20.6 or newer (the start script uses `--env-file`)
+- [MySQL](https://dev.mysql.com/downloads/) 8 with MySQL Workbench
+- Git
+
+### Setup
+
+**1. Clone the repository and install packages**
+
+```
+git clone https://github.com/Naftali-S/emergency-waitlist.git
+cd emergency-waitlist
+npm install
+```
+
+**2. Create the database**
+
+Open `db/schema.sql` in MySQL Workbench and run the whole script. It creates the `emergency_waitlist` database, its two tables, and the 5 CTAS levels.
+
+Running it again resets the database, which removes all patients.
+
+**3. Create your `.env` file**
+
+Copy `.env.example` to a new file named `.env` and fill it in:
+
+```
+copy .env.example .env
+```
+
+| Variable | What it is | Example |
+| --- | --- | --- |
+| `DB_HOST` | MySQL server address | `127.0.0.1` |
+| `DB_PORT` | MySQL port | `3306` |
+| `DB_USER` | MySQL user | `root` |
+| `DB_NAME` | Database name | `emergency_waitlist` |
+| `DB_PASSWORD` | Your MySQL password | |
+| `ADMIN_PASSWORD` | The password staff use to sign in. Choose your own | |
+
+`.env` is listed in `.gitignore`, so your passwords are never committed.
+
+**4. Start the server**
+
+```
+npm start
+```
+
+Then open <http://localhost:3000>.
+
+If the server prints `connect ECONNREFUSED 127.0.0.1:3306`, MySQL isn't running. On Windows, start the **MySQL80** service from Services.
+
+### Project structure
+
+```
+emergency-waitlist/
+├── db/
+│   └── schema.sql           Creates the database, tables and CTAS levels
+├── public/                  Front end, served by Express
+│   ├── index.html           Patient sign-in
+│   ├── status.html          Patient wait status
+│   ├── login.html           Staff sign-in
+│   ├── staff.html           Staff waiting queue
+│   ├── intake.html          Staff add patient
+│   ├── css/
+│   │   └── styles.css
+│   └── js/
+│       ├── patient-login.js
+│       ├── status.js
+│       ├── staff-login.js
+│       ├── staff-api.js     Shared by staff pages: token, staffFetch, sign out
+│       ├── staff.js
+│       ├── intake.js
+│       └── menu.js          Menu button on small screens
+├── routes/
+│   ├── staff.js             Staff API (/api/staff)
+│   └── patient.js           Patient API (/api/patient)
+├── auth.js                  Staff sign-in tokens and the requireStaff middleware
+├── db.js                    MySQL connection pool
+├── server.js                Express server
+├── .env.example
+└── package.json
+```
+
+### Database
+
+Two tables:
+
+**PRIORITIES**: the 5 CTAS levels (reference data, added by `schema.sql`)
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `priority_id` | INT | Primary key |
+| `level` | TINYINT | 1 to 5, unique |
+| `name` | VARCHAR(50) | e.g. "Urgent" |
+| `approximate_time` | INT | Target time in minutes |
+
+**PATIENTS**: everyone registered by staff
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `patient_id` | INT | Primary key |
+| `first_name`, `last_name` | VARCHAR(100) | |
+| `code` | CHAR(3) | Unique 3-letter code, generated by the server |
+| `chief_complaint` | VARCHAR(255) | Reason for visit |
+| `priority_id` | INT | Foreign key to PRIORITIES |
+| `arrival_time` | DATETIME | Set automatically when the patient is added |
+| `status` | ENUM | `waiting` or `treated` |
+
+Treated patients stay in the table with `status = 'treated'` so they can still sign in and see that they've been seen.
+
+### API
+
+All request and response bodies are JSON. Staff routes (except login) need the header `Authorization: Bearer <token>`, otherwise they return `401`.
+
+| Method | Route | Who | What it does |
+| --- | --- | --- | --- |
+| GET | `/api/priorities` | Anyone | The 5 CTAS levels |
+| POST | `/api/staff/login` | Staff | `{ password }` returns `{ token }` |
+| POST | `/api/staff/logout` | Staff | Signs out (deletes the token) |
+| POST | `/api/staff/patients` | Staff | `{ firstName, lastName, chiefComplaint, level }` adds a patient, returns `{ patientId, code }` |
+| GET | `/api/staff/queue` | Staff | All waiting patients in queue order |
+| PATCH | `/api/staff/patients/:id/priority` | Staff | `{ level }` changes a patient's CTAS level |
+| PATCH | `/api/staff/patients/:id/treated` | Staff | Marks a patient as treated |
+| POST | `/api/patient/status` | Patient | `{ lastName, code }` returns the patient's place and approximate wait |
+
+---
+
+## Staff guide
+
+### Sign in
+
+1. Go to <http://localhost:3000/login> (or click **Staff sign in** at the bottom of the patient page).
+2. Enter the staff password and click **Sign in**.
+
+You'll land on the **Waiting queue**.
+
+### Add a patient
+
+1. Click **Add patient** at the top of the page.
+2. Fill in the patient's first name, last name and reason for visit.
+3. Choose their **CTAS level** from 1 (most severe) to 5.
+4. Click **Add patient**.
+
+The page shows the patient's **3-letter code**. Give this code to the patient so they can check their wait. The form clears so you can add the next patient.
+
+### Read the waiting queue
+
+Each row is one waiting patient, in the order they should be seen:
+
+| Column | Meaning |
+| --- | --- |
+| CTAS level | Coloured badge with the level and name |
+| Patient | Full name |
+| Code | The patient's 3-letter code |
+| Reason for visit | What they came in for |
+| Arrived | Time they were added |
+| Waited | Minutes waited so far. Shows **Over target** if they've waited longer than their level's target time |
+
+The queue refreshes on its own every 30 seconds.
+
+### Change a patient's level
+
+If a patient's condition gets better or worse, choose a new level in the **Change level** dropdown on their row. The queue reorders right away.
+
+### Mark a patient as treated
+
+Click **Mark treated** on the patient's row and confirm. They're removed from the queue, and every patient behind them sees a shorter wait.
+
+### Sign out
+
+Click **Sign out** at the top of the page. Closing the browser tab also signs you out.
+
+On a phone, the **Add patient**, **Waiting queue** and **Sign out** links are in the menu button (☰) at the top right, and each patient in the queue is shown as a card.
+
+---
+
+## Patient guide
+
+### Check your wait
+
+1. Go to <http://localhost:3000>.
+2. Enter your **last name** and the **3-letter code** the triage nurse gave you. Capital letters don't matter.
+3. Click **Check my wait**.
+
+### Read your status
+
+Your status page shows one of:
+
+| Message | Meaning |
+| --- | --- |
+| **About X min** | Your approximate wait, with how many patients are ahead of you |
+| **You're next** | No one is ahead of you |
+| **You have been seen** | Staff have marked you as treated |
+
+The page checks again every 30 seconds and shows the time of the last check, so you can leave it open.
+
+Your place in line can change. Patients with more urgent conditions are seen first, even if they arrived after you.
+
+### Sign out
+
+Click **Sign out** (inside the ☰ menu on a phone). This is a good idea on a shared device.
+
+---
+
+## Design decisions
+
+- **One shared staff password.** All triage staff use the same password (`ADMIN_PASSWORD` in `.env`). This keeps sign-in simple, since the assignment only needs one admin role.
+- **Token sign-in.** A correct password returns a random token. The staff pages keep it in `sessionStorage` and send it in the `Authorization` header on every request. Tokens are stored in server memory, so restarting the server signs everyone out.
+- **Server-generated codes.** The server makes each 3-letter code and checks the database so no two patients have the same one.
+- **Parameterized queries.** Every SQL query uses `?` placeholders, so user input can't change the query.

@@ -1,7 +1,7 @@
 {
   "name": "emergency-waitlist",
   "version": "1.0.0",
-  "description": "",
+  "description": "Hospital emergency room triage app: staff manage the waiting queue by CTAS level and time waited, patients check their approximate wait with their last name and 3-letter code",
   "main": "server.js",
   "directories": {
     "doc": "docs"
@@ -13,8 +13,13 @@
     "type": "git",
     "url": "git+https://github.com/Naftali-S/emergency-waitlist.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "express",
+    "mysql",
+    "triage",
+    "waitlist"
+  ],
+  "author": "Naftali Segal",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {

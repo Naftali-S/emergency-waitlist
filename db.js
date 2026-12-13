@@ -7,13 +7,13 @@ const mysql = require("mysql2/promise");
 
 // A pool keeps a few connections open and hands one out per query
 const pool = mysql.createPool({
-    host: '127.0.0.1',
-    port: Number(3306),
-    user: "root",
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
-    database: "emergency_waitlist",
+    database: process.env.DB_NAME,
     dateStrings: true,
-    allowPublicKeyRetrieval: true // for localserver connection
+    allowPublicKeyRetrieval: true // needed for MySQL 8's default password login
 });
 
 module.exports = pool;
